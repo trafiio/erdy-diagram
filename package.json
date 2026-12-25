@@ -1,6 +1,6 @@
 {
   "name": "@erdy/diagram",
-  "version": "0.1.0",
+  "version": "0.4.0",
   "private": true,
   "description": "The ER diagram of an Erdy schema, shared by the web app and the VS Code extension",
   "type": "module",
@@ -12,11 +12,10 @@
     "./thumbnail": "./src/ui/thumbnail.tsx",
     "./theme.css": "./src/theme.css",
     "./diagram.css": "./src/diagram.css",
-    "./locale": "./src/ui/locale.tsx"
+    "./labels": "./src/ui/labels.tsx"
   },
   "sideEffects": [
-    "**/*.css",
-    "src/i18n.ts"
+    "**/*.css"
   ],
   "scripts": {
     "test": "vitest run",
