@@ -15,6 +15,8 @@ import type { DiagramNode, RelationEdgeType } from './types'
 
 const nodeTypes = { table: TableNode, group: GroupNode, note: NoteNode }
 const edgeTypes = { relation: RelationEdge }
+/** Above this many tables, only what is on screen is drawn. */
+const LARGE = 100
 
 interface Props {
   schema: Schema
@@ -91,7 +93,8 @@ export default function Diagram({ schema: full, positions, onNodesChange, onDrag
       onNodeMouseMove={point} onNodeMouseLeave={() => setColumn(null)}
       onEdgeMouseEnter={(_, edge) => setHovered(edge.id)} onEdgeMouseLeave={() => setHovered(null)}
       onNodeDragStop={onDragStop} onSelectionDragStop={onDragStop}
-      nodesConnectable={false} deleteKeyCode={null} minZoom={0.1} fitView>
+      nodesConnectable={false} deleteKeyCode={null} minZoom={0.1} fitView
+      onlyRenderVisibleElements={schema.tables.length > LARGE}>
       <Background />
       {schema.project && (schema.project.name || schema.project.note) && (
         <Panel position="top-left" className="project">
