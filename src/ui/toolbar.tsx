@@ -1,4 +1,4 @@
-import { useT } from './locale'
+import { useLabels } from './labels'
 import { Panel, useReactFlow, useViewport } from '@xyflow/react'
 import { Icon } from './icon'
 import type { ReactNode } from 'react'
@@ -14,26 +14,26 @@ interface Props {
 }
 
 export default function Toolbar({ onArrange, empty, focus, onFocus, filter }: Props) {
-  const t = useT()
+  const labels = useLabels()
   const flow = useReactFlow()
   const { zoom } = useViewport()
   return (
-    <Panel position="bottom-center" className="toolbar" role="toolbar" aria-label={t('toolbar.label')}>
+    <Panel position="bottom-center" className="toolbar" role="toolbar" aria-label={labels.toolbar}>
       {onArrange && (
         <>
-          <button type="button" className="ghost" onClick={onArrange} disabled={empty}><Icon name="grid" />{t('toolbar.arrange')}</button>
+          <button type="button" className="ghost" onClick={onArrange} disabled={empty}><Icon name="grid" />{labels.arrange}</button>
           <span className="divider" />
         </>
       )}
-      <button type="button" className={focus ? 'ghost keep active' : 'ghost keep'} aria-pressed={focus} title={t('toolbar.focusHint')} aria-label={t('toolbar.focus')} onClick={onFocus} disabled={empty}>
-        <Icon name="focus" /><span className="long">{t('toolbar.focus')}</span>
+      <button type="button" className={focus ? 'ghost keep active' : 'ghost keep'} aria-pressed={focus} title={labels.focusHint} aria-label={labels.focus} onClick={onFocus} disabled={empty}>
+        <Icon name="focus" /><span className="long">{labels.focus}</span>
       </button>
       {filter}
       <span className="divider" />
-      <button type="button" className="ghost icon" aria-label={t('toolbar.zoomOut')} onClick={() => flow.zoomOut({ duration: 150 })}><Icon name="minus" /></button>
+      <button type="button" className="ghost icon" aria-label={labels.zoomOut} onClick={() => flow.zoomOut({ duration: 150 })}><Icon name="minus" /></button>
       <span className="zoom">{Math.round(zoom * 100)}%</span>
-      <button type="button" className="ghost icon" aria-label={t('toolbar.zoomIn')} onClick={() => flow.zoomIn({ duration: 150 })}><Icon name="plus" /></button>
-      <button type="button" className="ghost icon" aria-label={t('toolbar.fit')} onClick={() => flow.fitView({ duration: 250 })}><Icon name="fit" /></button>
+      <button type="button" className="ghost icon" aria-label={labels.zoomIn} onClick={() => flow.zoomIn({ duration: 150 })}><Icon name="plus" /></button>
+      <button type="button" className="ghost icon" aria-label={labels.fit} onClick={() => flow.fitView({ duration: 250 })}><Icon name="fit" /></button>
     </Panel>
   )
 }

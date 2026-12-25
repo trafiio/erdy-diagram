@@ -8,12 +8,12 @@ published to npm, so hosts compile the TypeScript sources themselves.
 | Import | What it is |
 |---|---|
 | `@erdy/diagram` | `Diagram`, `useLayout` |
-| `@erdy/diagram/locale` | `DiagramLocale`, the language of the diagram |
+| `@erdy/diagram/labels` | `DiagramLabels` and `Labels`, the words of the diagram |
 | `@erdy/diagram/model` | pure logic: geometry, layout, SVG, focus, `locate` |
 | `@erdy/diagram/thumbnail`, `/menu` | small parts, without React Flow |
 | `@erdy/diagram/theme.css`, `/diagram.css` | colours and base controls, then the diagram |
 
-Wrap `Diagram` in `ReactFlowProvider` and `DiagramLocale`, and load
+Wrap `Diagram` in `ReactFlowProvider` and `DiagramLabels`, and load
 `@xyflow/react/dist/style.css` before the two stylesheets.
 
 ## Development
@@ -25,7 +25,8 @@ npm run typecheck
 ```
 
 Keep accounts, storage and routing out of this package. All code is in
-English; user-facing text goes in the three files of `src/locales/`.
+English. The package has no user-facing text: add it to `Labels` and let the
+host write it.
 
 To use a change in a host, merge it here, then update the submodule there:
 
