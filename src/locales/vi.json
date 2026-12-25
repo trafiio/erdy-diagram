@@ -1,0 +1,13 @@
+{
+  "toolbar.label": "Công cụ sơ đồ",
+  "toolbar.arrange": "Sắp xếp lại",
+  "toolbar.zoomOut": "Thu nhỏ",
+  "toolbar.zoomIn": "Phóng to",
+  "toolbar.fit": "Vừa màn hình",
+  "toolbar.focus": "Tập trung",
+  "toolbar.focusHint": "Chọn một bảng để làm mờ các bảng không liên quan",
+  "toolbar.groups": "Nhóm",
+  "toolbar.ungrouped": "Không nhóm",
+  "toolbar.showAll": "Hiện tất cả",
+  "diagram.default": "mặc định: {value}"
+}

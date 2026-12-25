@@ -1,0 +1,13 @@
+{
+  "toolbar.label": "Diagram tools",
+  "toolbar.arrange": "Rearrange",
+  "toolbar.zoomOut": "Zoom out",
+  "toolbar.zoomIn": "Zoom in",
+  "toolbar.fit": "Fit to screen",
+  "toolbar.focus": "Focus",
+  "toolbar.focusHint": "Select a table to dim the unrelated ones",
+  "toolbar.groups": "Groups",
+  "toolbar.ungrouped": "No group",
+  "toolbar.showAll": "Show all",
+  "diagram.default": "default: {value}"
+}

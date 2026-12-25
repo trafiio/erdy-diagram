@@ -1,0 +1,45 @@
+/* the diagram */
+.react-flow { --xy-background-color: var(--canvas); --xy-background-pattern-color: var(--dot); }
+.table { overflow: visible; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; font: 12px 'JetBrains Mono', ui-monospace, monospace; box-shadow: 0 1px 2px rgb(10 14 30 / .08), 0 6px 16px rgb(10 14 30 / .06); }
+.table-name { display: flex; align-items: center; padding: 0 12px; border-radius: 9px 9px 0 0; border-bottom: 2px solid var(--table, var(--accent)); font-weight: 700; font-size: 13px; white-space: nowrap; }
+.table-name.tinted { background: color-mix(in srgb, var(--table) 14%, transparent); }
+.row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 11px; white-space: pre; }
+.row.lit { background: var(--soft); }
+.table.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
+.react-flow__edge.related .react-flow__edge-path { stroke: var(--accent); stroke-width: 2; }
+.react-flow__edge.related .card { fill: var(--accent); }
+.pk { font-weight: 700; }
+.col small { color: var(--pk); font-size: 9px; font-weight: 700; }
+.type { color: var(--muted); }
+.default { color: var(--string); }
+.custom { text-decoration: underline dotted; text-underline-offset: 3px; }
+.react-flow__handle { opacity: 0; pointer-events: none; }
+.react-flow__edge-path { stroke: var(--edge); stroke-width: 1.5; }
+.card { fill: var(--muted); font: 700 11px 'JetBrains Mono', monospace; }
+.react-flow__edge.hovered .react-flow__edge-path { stroke: var(--accent); stroke-width: 3; }
+.react-flow__edge.hovered .card { fill: var(--accent); font-size: 14px; }
+.group { text-align: left; border: 1px solid; border-radius: 12px; font: 700 12px 'JetBrains Mono', ui-monospace, monospace; }
+.group > div { padding: 5px 12px; }
+.react-flow__node-group { padding: 0; border: 0; background: none; width: auto; }
+.toolbar { display: flex; align-items: center; gap: 2px; padding: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); white-space: nowrap; }
+.zoom { width: 44px; text-align: center; font: 12px 'JetBrains Mono', monospace; }
+.react-flow__node, .react-flow__edge { transition: opacity .15s; }
+.react-flow__node.dim { opacity: .18; }
+.react-flow__edge.dim { opacity: .08; }
+.toolbar button.active { color: var(--accent); background: var(--soft); }
+.menu.up .menu-list { top: auto; bottom: calc(100% + 8px); max-height: 50vh; overflow: auto; }
+.menu-list label.check { display: flex; align-items: center; gap: 8px; padding: 6px 12px; cursor: pointer; }
+.menu-list label.check span { flex: 1; }
+.menu-list label.check small { color: var(--muted); }
+.sticky { box-sizing: border-box; overflow: hidden; padding: 8px 12px; border: 1px solid #eab308; border-radius: 6px; background: #fef9c3; color: #422006; font: 12px 'JetBrains Mono', monospace; white-space: pre; }
+.sticky strong { display: block; line-height: 20px; overflow: hidden; text-overflow: ellipsis; }
+.project { max-width: 280px; max-height: 40vh; overflow: auto; padding: 8px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font-size: 12px; }
+.project strong { font-size: 14px; }
+.project p { margin: 4px 0 0; color: var(--muted); white-space: pre-wrap; }
+
+@media (max-width: 760px) {
+  .toolbar .ghost:not(.icon):not(.keep), .toolbar .divider { display: none; }
+  /* the toolbar is centred, so the group menu centres on it too */
+  .toolbar .menu.up { position: static; }
+  .toolbar .menu.up .menu-list { left: 50%; right: auto; transform: translateX(-50%); }
+}

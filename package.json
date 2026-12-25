@@ -1,0 +1,44 @@
+{
+  "name": "@erdy/diagram",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The ER diagram of an Erdy schema, shared by the web app and the VS Code extension",
+  "type": "module",
+  "license": "UNLICENSED",
+  "exports": {
+    ".": "./src/index.ts",
+    "./model": "./src/model.ts",
+    "./menu": "./src/ui/menu.tsx",
+    "./thumbnail": "./src/ui/thumbnail.tsx",
+    "./theme.css": "./src/theme.css",
+    "./diagram.css": "./src/diagram.css"
+  },
+  "sideEffects": [
+    "**/*.css",
+    "src/i18n.ts"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "@erdy/core": "^0.2.0",
+    "@mdi/js": "^7.4.47",
+    "@xyflow/react": "^13.1.0",
+    "elkjs": "^0.12.2",
+    "react": "^19.3.1",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@erdy/core": "^0.2.0",
+    "@mdi/js": "^7.4.47",
+    "@xyflow/react": "^13.1.0",
+    "elkjs": "^0.12.2",
+    "react": "^19.3.1",
+    "yaml": "^2.9.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "@types/react": "^19.3.4",
+    "@types/node": "^22.20.8"
+  }
+}
