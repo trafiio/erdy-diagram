@@ -7,7 +7,8 @@ published to npm, so hosts compile the TypeScript sources themselves.
 
 | Import | What it is |
 |---|---|
-| `@erdy/diagram` | `Diagram`, `useLayout`, `DiagramLocale` |
+| `@erdy/diagram` | `Diagram`, `useLayout` |
+| `@erdy/diagram/locale` | `DiagramLocale`, the language of the diagram |
 | `@erdy/diagram/model` | pure logic: geometry, layout, SVG, focus, `locate` |
 | `@erdy/diagram/thumbnail`, `/menu` | small parts, without React Flow |
 | `@erdy/diagram/theme.css`, `/diagram.css` | colours and base controls, then the diagram |

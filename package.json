@@ -11,7 +11,8 @@
     "./menu": "./src/ui/menu.tsx",
     "./thumbnail": "./src/ui/thumbnail.tsx",
     "./theme.css": "./src/theme.css",
-    "./diagram.css": "./src/diagram.css"
+    "./diagram.css": "./src/diagram.css",
+    "./locale": "./src/ui/locale.tsx"
   },
   "sideEffects": [
     "**/*.css",
