@@ -32,3 +32,8 @@ To use a change in a host, merge it here, then update the submodule there:
 ```
 git submodule update --remote packages/diagram
 ```
+
+## Licence
+
+[Apache-2.0](LICENSE). The licence does not grant the right to use the Erdy
+name or icon for your own product.
