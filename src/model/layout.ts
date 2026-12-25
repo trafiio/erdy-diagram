@@ -1,20 +1,50 @@
+import type { ELK } from 'elkjs/lib/elk-api.js'
 import type { Group, Ref, Table } from '@erdy/core/schema/model'
 import type { Positions } from './positions'
 import { sizeOf, GROUP_PAD, GROUP_HEAD } from './geometry'
 
-const loadElk = async () => {
-  const { default: ELK } = await import('elkjs/lib/elk.bundled.js')
-  return new ELK()
+let workerUrl: string | undefined
+/** Lays out in a Web Worker, so large schemas do not freeze the page. Call before the first layout. */
+export function setLayoutWorker(url: string) {
+  workerUrl = url
 }
+
+type Engine = Pick<ELK, 'layout'>
+
+const loadBundled = async (): Promise<Engine> => {
+  const { default: Bundled } = await import('elkjs/lib/elk.bundled.js')
+  return new Bundled()
+}
+
+/** Falls back to the main thread if the worker cannot start, e.g. its file is gone after a deployment. */
+const loadInWorker = async (url: string): Promise<Engine> => {
+  const { default: Api } = await import('elkjs/lib/elk-api.js')
+  const worker = new Worker(url)
+  const broken = new Promise<never>((_, reject) => worker.addEventListener('error', reject))
+  broken.catch(() => {})
+  const elk = new Api({ workerFactory: () => worker })
+  let fallback: Promise<Engine> | undefined
+  return {
+    layout: (graph) => Promise.race([elk.layout(graph), broken]).catch(async () => (await (fallback ??= loadBundled())).layout(graph)),
+  }
+}
+
 // the layout engine is large, so it is downloaded on first use
-let engine: ReturnType<typeof loadElk> | undefined
-const getElk = () => (engine ??= loadElk().catch((error) => {
+let engine: Promise<Engine> | undefined
+const getElk = () => (engine ??= (workerUrl ? loadInWorker(workerUrl) : loadBundled()).catch((error) => {
   engine = undefined
   throw error
 }))
 
 // ELK does not pass spacing down to child groups, so repeat it per group
 const SPACING = { 'elk.spacing.nodeNode': '40', 'elk.layered.spacing.nodeNodeBetweenLayers': '90' }
+
+/** Changes only when the automatic layout would. */
+export const layoutKey = (tables: Table[], refs: Ref[], groups: Group[]) => JSON.stringify([
+  tables.map((t) => [t.name, sizeOf(t)]),
+  refs.map((r) => [r.from.table, r.to.table, r.op]),
+  groups.map((g) => [g.name, g.tables]),
+])
 
 /** Referenced tables go to the left. */
 export async function autoLayout(tables: Table[], refs: Ref[], groups: Group[] = []): Promise<Positions> {

@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { useReactFlow, type Node, type NodeChangeset } from '@xyflow/react'
 import { placeNotes } from '../model/geometry'
-import { autoLayout, merge } from '../model/layout'
+import { autoLayout, layoutKey, merge } from '../model/layout'
 import type { Positions } from '../model/positions'
 import type { Schema } from '@erdy/core/schema/model'
 
@@ -14,13 +14,20 @@ export function useLayout(saved: Positions, onPositions: (positions: Positions) 
   const first = useRef(true)
   const count = useRef(0)
   const flow = useReactFlow()
+  const cache = useRef<{ key: string; auto: Positions } | null>(null)
 
   const fit = () => setTimeout(() => flow.fitView({ duration: 250 }), 60)
 
   const rebuild = useCallback(async (next: Schema) => {
     const id = ++seq.current
-    const auto = await autoLayout(next.tables, next.refs, next.groups)
-    if (id !== seq.current) return
+    let auto: Positions = {}
+    // the layout only places tables that the user has not dragged
+    if (!next.tables.every((t) => pinned.current[t.name])) {
+      const key = layoutKey(next.tables, next.refs, next.groups)
+      auto = cache.current?.key === key ? cache.current.auto : await autoLayout(next.tables, next.refs, next.groups)
+      if (id !== seq.current) return
+      cache.current = { key, auto }
+    }
     setSchema(next)
     const placed = merge(next.tables, auto, pinned.current)
     setPositions({ ...placed, ...placeNotes(next.notes, next.tables, placed, pinned.current) })
@@ -44,11 +51,11 @@ export function useLayout(saved: Positions, onPositions: (positions: Positions) 
     })
   }, [])
 
-  const onDragStop = () => setPositions((now) => {
+  const onDragStop = useCallback(() => setPositions((now) => {
     pinned.current = { ...now }
     onPositions(pinned.current)
     return now
-  })
+  }), [])
 
   const forgetPositions = () => {
     pinned.current = {}
