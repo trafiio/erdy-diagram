@@ -1,6 +1,4 @@
 // Pure logic of the diagram: no React and no DOM.
-import './i18n'
-
 export * from './model/describe'
 export * from './model/edges'
 export * from './model/focus'

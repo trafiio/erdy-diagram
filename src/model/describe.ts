@@ -1,10 +1,9 @@
 // Tooltips of columns and table names.
-import type { Translate } from '@erdy/core/i18n'
 import type { Column, Table } from '@erdy/core/schema/model'
 
-export const columnHint = (c: Column, t: Translate): string | undefined => [
+export const columnHint = (c: Column, defaultText: (value: string) => string): string | undefined => [
   c.enum ? `${c.enum.name}: ${c.enum.values.join(' | ')}` : c.custom && `${c.custom} = ${c.base}`,
-  c.def && t('diagram.default', { value: c.def }),
+  c.def && defaultText(c.def),
   c.check && `check: ${c.check}`,
   c.note,
 ].filter(Boolean).join('\n') || undefined
