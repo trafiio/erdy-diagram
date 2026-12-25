@@ -2,7 +2,7 @@ import { useState, type MouseEvent } from 'react'
 import { ReactFlow, Background, Panel, useReactFlow, type Node, type NodeChangeset } from '@xyflow/react'
 import { sizeOf, groupBoxes, noteId, noteSize } from '../model/geometry'
 import { focusedTables, visibleSchema } from '../model/focus'
-import { edgeEmphasis, litColumns, sameSelection } from '../model/highlight'
+import { activeRefs, edgeEmphasis, litColumns, sameSelection, type ColumnAt } from '../model/highlight'
 import type { Positions } from '../model/positions'
 import type { Schema } from '@erdy/core/schema/model'
 import GroupFilter from './group-filter'
@@ -31,6 +31,7 @@ interface Props {
 
 export default function Diagram({ schema: full, positions, onNodesChange, onDragStop, onArrange, onJump, hidden, onHidden }: Props) {
   const [hovered, setHovered] = useState<string | null>(null)
+  const [column, setColumn] = useState<ColumnAt | null>(null)
   const [selected, setSelected] = useState<Set<string>>(() => new Set())
   const [focus, setFocus] = useState(false)
   const flow = useReactFlow()
@@ -41,8 +42,7 @@ export default function Diagram({ schema: full, positions, onNodesChange, onDrag
     setTimeout(() => flow.fitView({ duration: 250 }), 60)
   }
   const tables = Object.fromEntries(schema.tables.map((t) => [t.name, t]))
-  // both ends of the hovered relation light up
-  const active = schema.refs.find((r) => r.id === hovered)
+  const active = activeRefs(schema.refs, hovered, column)
   const nodes: DiagramNode[] = [
     ...groupBoxes(schema.groups, schema.tables, positions).map((g): DiagramNode => ({
       id: `group:${g.name}`, type: 'group', position: { x: g.x, y: g.y }, data: { group: g },
@@ -50,7 +50,7 @@ export default function Diagram({ schema: full, positions, onNodesChange, onDrag
       draggable: false, selectable: false, zIndex: -1,
     })),
     ...schema.tables.filter((t) => positions[t.name]).map((t): DiagramNode => ({
-      id: t.name, type: 'table', position: positions[t.name], data: { table: t, lit: litColumns(active, t.name) }, selected: selected.has(t.name),
+      id: t.name, type: 'table', position: positions[t.name], data: { table: t, lit: litColumns(active, column, t.name) }, selected: selected.has(t.name),
       ...sizeOf(t), measured: sizeOf(t), className: near && !near.has(t.name) ? 'dim' : undefined,
     })),
     ...schema.notes.filter((n) => positions[noteId(n.name)]).map((n): DiagramNode => ({
@@ -59,8 +59,8 @@ export default function Diagram({ schema: full, positions, onNodesChange, onDrag
     })),
   ]
   const edges = schema.refs.filter((r) => positions[r.from.table] && positions[r.to.table]).map((r): RelationEdgeType => {
-    // the hovered line is drawn on top so it shows fully where lines overlap
-    const emphasis = edgeEmphasis(r, hovered, selected)
+    // hovered lines are drawn on top so they show fully where lines overlap
+    const emphasis = edgeEmphasis(r, active, selected)
     return {
       id: r.id, type: 'relation', source: r.from.table, target: r.to.table,
       sourceHandle: `source:${r.from.column}:r`, targetHandle: `target:${r.to.column}:l`,
@@ -76,12 +76,19 @@ export default function Diagram({ schema: full, positions, onNodesChange, onDrag
     if (!sameSelection(selected, names)) setSelected(new Set(names))
     onNodesChange(changes as unknown as NodeChangeset<Node>)
   }
+  const columnUnder = (event: MouseEvent) => (event.target as Element).closest<HTMLElement>('[data-column]')?.dataset.column
   const jump = (event: MouseEvent, node: DiagramNode) => {
-    if (node.type === 'table') onJump(node.id, (event.target as Element).closest<HTMLElement>('[data-column]')?.dataset.column)
+    if (node.type === 'table') onJump(node.id, columnUnder(event))
+  }
+  const point = (event: MouseEvent, node: DiagramNode) => {
+    const name = node.type === 'table' ? columnUnder(event) : undefined
+    if (name === column?.column && node.id === column?.table) return
+    setColumn(name ? { table: node.id, column: name } : null)
   }
   return (
     <ReactFlow<DiagramNode, RelationEdgeType> nodes={nodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes}
       onNodesChange={change} onNodeDoubleClick={jump} zoomOnDoubleClick={false}
+      onNodeMouseMove={point} onNodeMouseLeave={() => setColumn(null)}
       onEdgeMouseEnter={(_, edge) => setHovered(edge.id)} onEdgeMouseLeave={() => setHovered(null)}
       onNodeDragStop={onDragStop} onSelectionDragStop={onDragStop}
       nodesConnectable={false} deleteKeyCode={null} minZoom={0.1} fitView>
