@@ -57,6 +57,18 @@ export function useLayout(saved: Positions, onPositions: (positions: Positions) 
     return now
   }), [])
 
+  /**
+   * Keeps a table where it is under its new name; call it before showing the
+   * renamed schema. Every table is pinned so that nothing else moves, and the
+   * old name keeps its place, for undo.
+   */
+  const rename = useCallback((from: string, to: string) => setPositions((now) => {
+    if (!now[from]) return now
+    pinned.current = { ...pinned.current, ...now, [to]: now[from] }
+    onPositions(pinned.current)
+    return now
+  }), [])
+
   const forgetPositions = () => {
     pinned.current = {}
     onPositions({})
@@ -74,5 +86,5 @@ export function useLayout(saved: Positions, onPositions: (positions: Positions) 
     first.current = true
   }
 
-  return { schema, positions, show, isFirst: () => first.current, onNodesChange, onDragStop, rearrange, startOver }
+  return { schema, positions, show, isFirst: () => first.current, onNodesChange, onDragStop, rearrange, rename, startOver }
 }
