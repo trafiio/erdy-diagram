@@ -13,6 +13,7 @@ export function useLayout(saved: Positions, onPositions: (positions: Positions) 
   const seq = useRef(0)
   const first = useRef(true)
   const count = useRef(0)
+  const drawn = useRef<Schema | null>(null)
   const flow = useReactFlow()
   const cache = useRef<{ key: string; auto: Positions } | null>(null)
 
@@ -28,6 +29,7 @@ export function useLayout(saved: Positions, onPositions: (positions: Positions) 
       if (id !== seq.current) return
       cache.current = { key, auto }
     }
+    drawn.current = next
     setSchema(next)
     const placed = merge(next.tables, auto, pinned.current)
     setPositions({ ...placed, ...placeNotes(next.notes, next.tables, placed, pinned.current) })
@@ -69,6 +71,12 @@ export function useLayout(saved: Positions, onPositions: (positions: Positions) 
     return now
   }), [])
 
+  /** Positions that came from elsewhere, such as another person dragging; not reported back. */
+  const place = useCallback((next: Positions) => {
+    pinned.current = { ...next }
+    if (drawn.current) void rebuild(drawn.current)
+  }, [rebuild])
+
   const forgetPositions = () => {
     pinned.current = {}
     onPositions({})
@@ -86,5 +94,5 @@ export function useLayout(saved: Positions, onPositions: (positions: Positions) 
     first.current = true
   }
 
-  return { schema, positions, show, isFirst: () => first.current, onNodesChange, onDragStop, rearrange, rename, startOver }
+  return { schema, positions, show, isFirst: () => first.current, onNodesChange, onDragStop, rearrange, rename, place, startOver }
 }
